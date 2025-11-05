@@ -57,7 +57,7 @@
 To allow WeBlocker to work in private browsing:
 - Go to chrome://extensions
 - Find WeBlocker and click Details
-- Enable "Allow in Incognito/Private"
+- Enable "**Allow in Incognito/Private**"
 
 > This is necessary if you want blocking to work in incognito tabs as well.
 

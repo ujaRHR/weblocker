@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "WeBlocker - Domain & Keywords Blocker",
-  "version": "1.0",
+  "version": "1.0.1",
   "description": "Take Control of Your Digital Focus",
   "icons": {
     "16": "assets/images/icons/icon16.png",
@@ -18,14 +18,21 @@
     "default_popup": "views/popup.html"
   },
   "options_page": "views/index.html",
-  "permissions": ["declarativeNetRequest", "storage"],
-  "host_permissions": ["<all_urls>"],
+  "permissions": [
+    "declarativeNetRequest",
+    "storage"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
   "web_accessible_resources": [
     {
       "resources": [
         "views/focused.html"
       ],
-      "matches": ["<all_urls>"]
+      "matches": [
+        "<all_urls>"
+      ]
     }
   ]
 }

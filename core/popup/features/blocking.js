@@ -13,10 +13,17 @@ export function blockCurrentDomain() {
         warning.classList.remove("hidden");
         warning.classList.add("text-red-800", "bg-red-200");
         warning.textContent = "Unable to get current tab.";
+        return;
       }
 
       const url = new URL(tab.url);
-      const domain = url.hostname;
+      const domain = url.hostname.toLowerCase();
+      if (!domain) {
+        warning.classList.remove("hidden");
+        warning.classList.add("text-red-800", "bg-red-200");
+        warning.textContent = "Invalid website address.";
+        return;
+      }
 
       storage.getItem("weblockerSettings", (data) => {
         const settings = data || {

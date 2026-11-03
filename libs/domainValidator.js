@@ -5,9 +5,10 @@
  */
 
 export function isValidDomain(domain) {
-  // Regex pattern sourced from stackoverflow
+  if (typeof domain !== "string") return false;
+  const trimmed = domain.trim().toLowerCase();
   const pattern =
-    /^(https?:\/\/)?(www\.)?((([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,})|(\d{1,3}\.){3}\d{1,3})(\/[\w\-./?%&=]*)?$/;
+    /^((([a-z0-9]([a-z0-9-]*[a-z0-9])?)\.)+[a-z]{2,}|localhost|(\d{1,3}\.){3}\d{1,3})$/i;
 
-  return pattern.test(domain.trim());
+  return pattern.test(trimmed);
 }

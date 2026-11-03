@@ -2,26 +2,29 @@ import { storage } from "../../../libs/storage.js";
 
 export function showStatus() {
   storage.getItem("weblockerSettings", (settings) => {
-    if (!settings) return;
-
+    const s = settings || {};
     const extStatus = document.getElementById("extensionStatus");
     const ping1 = document.getElementById("ping1");
     const ping2 = document.getElementById("ping2");
 
-    const isEnabled = settings.enabled === true;
+    const isEnabled = s.enabled !== false;
 
     extStatus.textContent = isEnabled ? "Active" : "Inactive";
-    extStatus.classList.add(isEnabled ? "text-green-700" : "text-red-700");
+    extStatus.classList.toggle("text-green-700", isEnabled);
+    extStatus.classList.toggle("text-red-700", !isEnabled);
 
-    ping1.classList.add(isEnabled ? "bg-green-400" : "bg-red-400");
-    ping2.classList.add(isEnabled ? "bg-green-500" : "bg-red-500");
+    ping1.classList.toggle("bg-green-400", isEnabled);
+    ping1.classList.toggle("bg-red-400", !isEnabled);
+
+    ping2.classList.toggle("bg-green-500", isEnabled);
+    ping2.classList.toggle("bg-red-500", !isEnabled);
 
     document.getElementById("blockedDomains").textContent = (
-      settings.blockedDomains || []
+      s.blockedDomains || []
     ).length;
 
     document.getElementById("blockedKeywords").textContent = (
-      settings.blockedKeywords || []
+      s.blockedKeywords || []
     ).length;
   });
 }

@@ -23,9 +23,7 @@
   "web_accessible_resources": [
     {
       "resources": [
-        "views/focused.html",
-        "views/index.html",
-        "views/popup.html"
+        "views/focused.html"
       ],
       "matches": ["<all_urls>"]
     }

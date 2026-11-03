@@ -146,12 +146,15 @@ authHandler.login = async () => {
   }
 };
 
-authHandler.logout = async (security) => {
-  security.auth = false;
-  security.nextLogin = Date.now();
-
+authHandler.logout = async () => {
   storage.getItem("security", (data) => {
     if (data != null) {
+      const security = {
+        ...data,
+        auth: false,
+        nextLogin: Date.now(),
+      };
+
       storage.setItem("security", security, (res) => {
         if (res) {
           setTimeout(() => {
@@ -170,24 +173,18 @@ authHandler.logout = async (security) => {
 
 authHandler.toggle = async () => {
   storage.getItem("security", (data) => {
-    if (data != null) {
-      const security = data || {
-        enabled: false,
-        auth: false,
-        password: "",
-        nextLogin: Date.now(),
+    if (data != null && data.password) {
+      const security = {
+        ...data,
+        enabled: !data.enabled,
       };
 
       if (security.enabled) {
-        // Protection will be disabled
-        security.enabled = false;
-        toggleProtection.checked = false;
-        logout.classList.add("hidden");
-      } else {
-        // Protection will be enabled
-        security.enabled = true;
         toggleProtection.checked = true;
         logout.classList.remove("hidden");
+      } else {
+        toggleProtection.checked = false;
+        logout.classList.add("hidden");
       }
 
       storage.setItem("security", security, (res) => {
@@ -201,7 +198,7 @@ authHandler.toggle = async () => {
     } else {
       setTimeout(() => {
         toggleProtection.checked = false;
-      }, 1000);
+      }, 500);
       showToast(
         "Toggle Error!",
         "Set a password to enable protection!",

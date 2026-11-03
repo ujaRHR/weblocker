@@ -102,12 +102,14 @@ document.addEventListener("DOMContentLoaded", function () {
 document.getElementById("saveSettings").addEventListener("click", function () {
   settings.enabled = document.getElementById("enableToggle").checked;
   settings.redirectUrl = document.getElementById("redirectUrl").value;
-  settings.redirectType = document.querySelector(
-    'input[name="redirectType"]:checked'
-  )?.value;
-  settings.blockMode = document.querySelector(
-    'input[name="blockMode"]:checked'
-  )?.value;
+  settings.redirectType =
+    document.querySelector('input[name="redirectType"]:checked')?.value ||
+    settings.redirectType ||
+    "default";
+  settings.blockMode =
+    document.querySelector('input[name="blockMode"]:checked')?.value ||
+    settings.blockMode ||
+    "smart";
 
   saveSettings(settings);
 });
@@ -142,7 +144,7 @@ document
   .addEventListener("click", function () {
     domainStats = {};
     clearActivites();
-    document.getElementById("activityList").innerHTML =
+    document.getElementById("activityList").textContent =
       "No data yet. Start browsing...";
     showToast("Activities Cleared", "All activity logs have been cleared.");
   });
@@ -180,7 +182,7 @@ document.getElementById("loginBtn").addEventListener("click", function () {
 
 // Logout
 document.getElementById("logout").addEventListener("click", function () {
-  authHandler.logout(security);
+  authHandler.logout();
 });
 
 // On click enable/disable protection

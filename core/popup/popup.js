@@ -16,7 +16,7 @@ showStatus();
 
 document.getElementById("openDashboard").addEventListener("click", () => {
   chrome.runtime.openOptionsPage?.() ||
-    window.open(chrome.runtime.getURL("index.html"));
+    window.open(chrome.runtime.getURL("views/index.html"));
 });
 
 // Blocking current website

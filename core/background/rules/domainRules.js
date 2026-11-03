@@ -4,7 +4,8 @@ export function generateDomainRules(
   blockedDomains,
   whitelistedDomains,
   redirectUrl,
-  startId = 1
+  startId = 1,
+  excludedRequestDomains = []
 ) {
   const rules = [];
   const filters = blockedDomains.map(makeDomainFilter).filter(Boolean);
@@ -12,11 +13,15 @@ export function generateDomainRules(
 
   filters.forEach((filter) => {
     if (!whiteFilters.includes(filter)) {
+      const condition = { urlFilter: filter, resourceTypes: ["main_frame"] };
+      if (excludedRequestDomains.length > 0) {
+        condition.excludedRequestDomains = excludedRequestDomains;
+      }
       rules.push({
         id: startId++,
         priority: 100,
         action: { type: "redirect", redirect: { url: redirectUrl } },
-        condition: { urlFilter: filter, resourceTypes: ["main_frame"] },
+        condition,
       });
     }
   });

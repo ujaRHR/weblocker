@@ -10,13 +10,13 @@ import { updateRecentActivity } from "./updateRecentActivity.js";
 export function updateDashboard(settings) {
   let activeRules = 0;
 
-  const totalDomains = settings.blockedDomains.length;
+  const totalDomains = (settings.blockedDomains || []).length;
   document.getElementById("domainsCount").textContent = totalDomains;
 
-  const totalKeywords = settings.blockedKeywords.length;
+  const totalKeywords = (settings.blockedKeywords || []).length;
   document.getElementById("keywordsCount").textContent = totalKeywords;
 
-  const totalWhitelists = settings.whitelistedDomains.length;
+  const totalWhitelists = (settings.whitelistedDomains || []).length;
 
   if (settings.blockMode === "smart") {
     activeRules = totalDomains + totalKeywords + totalWhitelists;

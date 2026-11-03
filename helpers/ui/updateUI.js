@@ -9,10 +9,15 @@ import { updateDashboard } from "./updateDashboard.js";
 export function updateUI(settings) {
   document.getElementById("enableToggle").checked = settings.enabled;
   document.getElementById("redirectUrl").value = settings.redirectUrl;
-  document.querySelector('input[name="redirectType"]:checked') ==
-    settings.redirectType;
-  document.querySelector('input[name="blockMode"]:checked') ==
-    settings.blockMode;
+  const redirectRadio = document.querySelector(
+    `input[name="redirectType"][value="${settings.redirectType}"]`
+  );
+  if (redirectRadio) redirectRadio.checked = true;
+
+  const blockModeRadio = document.querySelector(
+    `input[name="blockMode"][value="${settings.blockMode}"]`
+  );
+  if (blockModeRadio) blockModeRadio.checked = true;
   document.getElementById("blockedDomains").value = Array.isArray(
     settings.blockedDomains
   )

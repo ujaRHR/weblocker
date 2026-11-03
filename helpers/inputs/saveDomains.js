@@ -8,27 +8,32 @@ import { isValidDomain } from "../../libs/domainValidator.js";
 import { saveSettings } from "../configs/saveSettings.js";
 
 export function saveDomains(settings) {
-  let value = document.getElementById("blockedDomains").value;
+  const value = document.getElementById("blockedDomains").value || "";
+  const lines = value.split("\n").map((d) => d.trim()).filter(Boolean);
+  const validDomains = [];
+  const invalidDomains = [];
 
-  if (value.length >= 0) {
-    value = value.replace(/^(?:(ht|f)tp(s?)\:\/\/)?/gm, "");
-    const allDomains = value.split("\n").map((d) => d.trim());
-    const validDomains = allDomains.filter((d) => d !== "" && isValidDomain(d));
-    const invalidDomains = allDomains.filter((d) => d && !isValidDomain(d));
-
-    settings.blockedDomains = [...new Set(validDomains)];
-    saveSettings(settings);
-
-    if (invalidDomains.length > 0) {
-      const domainsWarning = document.getElementById("domainsWarning");
-
-      domainsWarning.textContent = `Invalid domains skipped: ${invalidDomains.join(
-        ", "
-      )}`;
-      domainsWarning.classList.remove("hidden");
+  lines.forEach((line) => {
+    let cleaned = line.toLowerCase().replace(/^(?:https?|ftp):\/\//, "");
+    cleaned = cleaned.split(/[/?#:]/)[0].trim();
+    if (cleaned && isValidDomain(cleaned)) {
+      validDomains.push(cleaned);
     } else {
-      domainsWarning.textContent = "";
-      domainsWarning.classList.add("hidden");
+      invalidDomains.push(line);
     }
+  });
+
+  settings.blockedDomains = [...new Set(validDomains)];
+  saveSettings(settings);
+
+  const domainsWarning = document.getElementById("domainsWarning");
+  if (invalidDomains.length > 0) {
+    domainsWarning.textContent = `Invalid domains skipped: ${invalidDomains.join(
+      ", "
+    )}`;
+    domainsWarning.classList.remove("hidden");
+  } else {
+    domainsWarning.textContent = "";
+    domainsWarning.classList.add("hidden");
   }
 }

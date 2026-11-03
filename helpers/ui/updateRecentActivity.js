@@ -28,15 +28,16 @@ export function updateRecentActivity() {
       item.className =
         "flex justify-between items-center py-2 px-1 rounded hover:bg-gray-200";
 
-      item.innerHTML = `
-        <div class="text-gray-800 text-sm font-medium">${
-          index + 1
-        }. ${domain}</div>
-        <div class="font-semibold text-gray-500 text-sm">${formatTime(
-          seconds
-        )}</div>
-      `;
+      const domainDiv = document.createElement("div");
+      domainDiv.className = "text-gray-800 text-sm font-medium";
+      domainDiv.textContent = `${index + 1}. ${domain}`;
 
+      const timeDiv = document.createElement("div");
+      timeDiv.className = "font-semibold text-gray-500 text-sm";
+      timeDiv.textContent = formatTime(seconds);
+
+      item.appendChild(domainDiv);
+      item.appendChild(timeDiv);
       container.appendChild(item);
     });
   });

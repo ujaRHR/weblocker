@@ -1,8 +1,7 @@
 import { storage } from "../../../libs/storage.js";
 import { generateDomainRules } from "./domainRules.js";
 import { generateKeywordRules } from "./keywordRules.js";
-
-const MAX_RULES = 150;
+import { makeDomainFilter } from "../utils/filters.js";
 
 export function updateRulesFromStorage() {
   storage.getItem("weblockerSettings", (result) => {
@@ -16,67 +15,87 @@ export function updateRulesFromStorage() {
       blockMode = "smart",
     } = result || {};
 
-    if (!enabled) {
-      chrome.declarativeNetRequest.updateDynamicRules({
-        removeRuleIds: Array.from({ length: MAX_RULES }, (_, i) => i + 1),
+    chrome.declarativeNetRequest.getDynamicRules((existingRules) => {
+      const removeRuleIds = (existingRules || []).map((r) => r.id);
+
+      if (!enabled) {
+        if (removeRuleIds.length > 0) {
+          chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds });
+        }
+        return;
+      }
+
+      const finalRedirectUrl =
+        redirectType === "custom" && redirectUrl.startsWith("http")
+          ? redirectUrl
+          : chrome.runtime.getURL("views/focused.html");
+
+      let redirectHost = "";
+      if (finalRedirectUrl.startsWith("http")) {
+        try {
+          redirectHost = new URL(finalRedirectUrl).hostname;
+        } catch {}
+      }
+      const excludedRequestDomains = redirectHost ? [redirectHost] : [];
+
+      let id = 1;
+      const rules = [];
+
+      // Rules for whitelisted domains
+      whitelistedDomains.forEach((domain) => {
+        const filter = makeDomainFilter(domain);
+        if (filter) {
+          rules.push({
+            id: id++,
+            priority: 200,
+            action: { type: "allow" },
+            condition: { urlFilter: filter, resourceTypes: ["main_frame"] },
+          });
+        }
       });
-      return;
-    }
 
-    const finalRedirectUrl =
-      redirectType === "custom" && redirectUrl.startsWith("http")
-        ? redirectUrl
-        : chrome.runtime.getURL("views/focused.html");
-
-    let id = 1;
-    const rules = [];
-
-    // Rules for whitelisted domains
-    whitelistedDomains.forEach((domain) => {
-      rules.push({
-        id: id++,
-        priority: 200,
-        action: { type: "allow" },
-        condition: { urlFilter: `||${domain}^`, resourceTypes: ["main_frame"] },
-      });
-    });
-
-    // Rules for blocked domains
-    const domainRules = generateDomainRules(
-      blockedDomains,
-      whitelistedDomains,
-      finalRedirectUrl,
-      id
-    );
-
-    rules.push(...domainRules);
-    id += domainRules.length;
-
-    // Rules for blocked keywords
-    if (blockMode === "smart") {
-      const keywordRules = generateKeywordRules(
-        blockedKeywords,
+      // Rules for blocked domains
+      const domainRules = generateDomainRules(
+        blockedDomains,
+        whitelistedDomains,
         finalRedirectUrl,
-        id
+        id,
+        excludedRequestDomains
       );
 
-      rules.push(...keywordRules);
-      id += keywordRules.length;
-    }
+      rules.push(...domainRules);
+      id += domainRules.length;
 
-    chrome.declarativeNetRequest.updateDynamicRules(
-      {
-        removeRuleIds: Array.from({ length: MAX_RULES }, (_, i) => i + 1),
-        addRules: rules.slice(0, MAX_RULES),
-      },
-      () => {
-        if (chrome.runtime.lastError) {
-          console.error(
-            "Rule update failed:",
-            chrome.runtime.lastError.message
-          );
-        }
+      // Rules for blocked keywords
+      if (blockMode === "smart") {
+        const keywordRules = generateKeywordRules(
+          blockedKeywords,
+          finalRedirectUrl,
+          id,
+          excludedRequestDomains
+        );
+
+        rules.push(...keywordRules);
+        id += keywordRules.length;
       }
-    );
+
+      const maxRules =
+        chrome.declarativeNetRequest.MAX_NUMBER_OF_DYNAMIC_RULES || 5000;
+
+      chrome.declarativeNetRequest.updateDynamicRules(
+        {
+          removeRuleIds,
+          addRules: rules.slice(0, maxRules),
+        },
+        () => {
+          if (chrome.runtime.lastError) {
+            console.error(
+              "Rule update failed:",
+              chrome.runtime.lastError.message
+            );
+          }
+        }
+      );
+    });
   });
 }
